@@ -1,0 +1,336 @@
+/* ==========================================================================
+   Person
+   ========================================================================== */
+
+.person-page {
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.person-hero {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(20px, 4vw, 42px);
+  padding-top: clamp(96px, 13vh, 150px);
+  padding-bottom: 12px;
+}
+
+.person-hero__photo {
+  flex: none;
+  width: clamp(140px, 20vw, 232px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(150deg, #242834, #101218);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 40px 90px -38px rgba(0, 0, 0, 1),
+    0 0 0 6px rgba(255, 255, 255, 0.025);
+}
+
+.person-hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-hero__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.person-hero__intro h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5.4vw, 62px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+  text-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+
+.person-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.person-hero__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.person-hero__meta svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.person-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.person-body {
+  padding-bottom: 20px;
+}
+
+.person-skeleton-page {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  padding-top: 130px;
+  padding-bottom: 30px;
+}
+
+/* Biography --------------------------------------------------------------- */
+
+.bio-card {
+  padding: 20px 22px;
+  border-radius: 22px;
+}
+
+.bio-text {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  max-width: 78ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.bio-text.is-open {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.bio-card .review-card__toggle {
+  margin-top: 12px;
+}
+
+/* Facts ------------------------------------------------------------------- */
+
+.person-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.person-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.person-fact--wide {
+  grid-column: 1 / -1;
+}
+
+.person-fact__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: rgba(233, 201, 143, 0.09);
+  border: 1px solid rgba(233, 201, 143, 0.18);
+}
+
+.person-fact small {
+  display: block;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+.person-fact strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* Filmography ------------------------------------------------------------- */
+
+.credit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 6px;
+}
+
+.credit-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px;
+  border-radius: 14px;
+  transition: background 0.22s;
+  overflow: hidden;
+}
+
+.credit-tile:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.credit-tile__poster {
+  flex: none;
+  width: 44px;
+  aspect-ratio: 2 / 3;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #14171f;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: var(--ink-4);
+}
+
+.credit-tile__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.credit-tile__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.credit-tile__text strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 540;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.credit-tile__text small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.credit-tile__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 560;
+  color: var(--tone-good);
+}
+
+/* Compact person cards in the cast rail ----------------------------------- */
+
+.person-card--sm {
+  padding: 0;
+  gap: 0;
+}
+
+.person-card--sm .person-card__photo {
+  width: 78px;
+  margin-bottom: 8px;
+}
+
+.person-card--sm .person-card__name {
+  font-size: 11.5px;
+  font-weight: 540;
+}
+
+.person-card--sm .person-card__role {
+  font-size: 10px;
+  color: var(--ink-4);
+  max-width: 92px;
+}
+
+.rail__item--person {
+  flex: 0 0 88px;
+  width: 88px;
+}
+
+@media (max-width: 720px) {
+  .person-hero {
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding-top: 104px;
+    gap: 16px;
+  }
+
+  .person-hero__photo {
+    width: 132px;
+  }
+
+  .person-hero__intro {
+    align-items: center;
+  }
+
+  .person-hero__intro h1 {
+    font-size: clamp(28px, 8vw, 42px);
+  }
+
+  .person-hero__meta {
+    justify-content: center;
+  }
+
+  .person-hero__actions {
+    justify-content: center;
+  }
+
+  /* Long credit counts plus the Acting/Crew switch do not fit side by side
+     on a phone; let the switch drop onto its own line. */
+  .person-filmo-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .person-skeleton-page {
+    flex-direction: column;
+    align-items: center;
+    padding-top: 110px;
+  }
+
+  .bio-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .credit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .person-facts {
+    grid-template-columns: 1fr;
+  }
+}

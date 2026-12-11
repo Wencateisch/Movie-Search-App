@@ -1,5 +1,9 @@
 # Movie Search App - Updates Made
 
+> **Historical.** This file records the changes made to the original Create React
+> App version, before the 1.0 rebuild. Current and future releases are tracked in
+> [CHANGELOG.md](CHANGELOG.md).
+
 ## Overview
 Converted this React movie search app to be modern, fluid, responsive, and compatible with all devices.
 

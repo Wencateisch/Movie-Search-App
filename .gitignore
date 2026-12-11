@@ -1,5 +1,13 @@
 ﻿node_modules
+dist
 build
-android/.gradle
-android/local.properties
+.vite
+
+# local secrets and overrides
+.env
+.env.local
+.env.*.local
+
 *.log
+*.tsbuildinfo
+vite.config.ts.timestamp-*
