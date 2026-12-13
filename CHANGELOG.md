@@ -110,7 +110,7 @@ shipping work that made the rebuild live, fast and usable offline.
   bright artwork.
 - The empty watch section explains that a film may still be in cinemas or
   awaiting a home release, instead of implying it cannot be watched at all.
-- Android version is now `1.1.0` (versionCode 3).
+- Android version is now `1.1.0` (versionCode 3); the debug APK builds at ~5.3 MB.
 
 ### Fixed
 
