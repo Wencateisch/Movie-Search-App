@@ -2,6 +2,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { cx, scoreTone } from '../../lib/format';
 
+/** Section actions are in-app routes; keep external links as they are. */
+function hashHref(href: string): string {
+  if (href.startsWith('#') || /^[a-z]+:/i.test(href)) return href;
+  return `#${href}`;
+}
+
 export function RatingRing({ value, size = 54 }: { value: number; size?: number }) {
   const clamped = Math.max(0, Math.min(10, value || 0));
   const style = {
@@ -49,7 +55,7 @@ export function Section({
         </div>
         {action &&
           (action.href ? (
-            <a className={actionClass} href={action.href} data-ripple>
+            <a className={actionClass} href={hashHref(action.href)} data-ripple>
               {action.label} <ChevronRight size={14} />
             </a>
           ) : (

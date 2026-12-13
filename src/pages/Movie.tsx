@@ -48,7 +48,8 @@ import {
   regionalRelease,
   type ImageSize,
 } from '../lib/tmdb';
-import { useSettings, useWatchlist, toggleSaved, rememberView } from '../lib/store';
+import { useSettings, useWatchlist, toggleSaved, rememberView, settingsStore } from '../lib/store';
+import { industryForLanguage } from '../lib/industries';
 import { navigate, navigateBack } from '../lib/router';
 import { haptic, openLink, shareContent } from '../lib/native';
 import type { PersonRef } from '../lib/recommend';
@@ -116,6 +117,7 @@ export function MoviePage({ id }: { id: number }) {
   const cast = movie?.credits?.cast ?? [];
   const crew = movie?.credits?.crew ?? [];
   const certification = movie ? certificationFor(movie, settings.region) : null;
+  const industry = movie ? industryForLanguage(movie.original_language) : null;
   const saved = watchlist.some((item) => item.id === id);
 
   const keyPeople = useMemo<PersonRef[]>(() => {
@@ -278,7 +280,7 @@ export function MoviePage({ id }: { id: number }) {
     facts.push({ label: 'Original title', value: movie.original_title });
   }
   facts.push(
-    { label: 'Original language', value: languageName(movie.spoken_languages?.[0]?.iso_639_1) },
+    { label: 'Original language', value: languageName(movie.original_language) },
     { label: 'Budget', value: formatMoney(movie.budget) },
     { label: 'Box office', value: formatMoney(movie.revenue) },
     {
@@ -391,6 +393,11 @@ export function MoviePage({ id }: { id: number }) {
                   {genre.name}
                 </a>
               ))}
+              {industry && (
+                <a className="detail-genre" href={`#/industry/${industry.slug}`} data-ripple>
+                  <span aria-hidden="true">{industry.native}</span> {industry.name}
+                </a>
+              )}
             </div>
 
             <div className="detail-scorerow">
@@ -482,6 +489,10 @@ export function MoviePage({ id }: { id: number }) {
           loading={providers.loading}
           failed={Boolean(providers.error)}
           onPickRegion={() => setRegionOpen(true)}
+          onSelectRegion={(iso) => {
+            settingsStore.set({ region: iso });
+            haptic('light');
+          }}
           title={movie.title}
         />
 

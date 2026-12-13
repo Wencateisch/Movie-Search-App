@@ -344,6 +344,20 @@
   color: var(--ink-3);
 }
 
+.filter-hint {
+  margin: -4px 0 11px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.filter-hint code {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .chips--wrap {
   flex-wrap: wrap;
   overflow: visible;

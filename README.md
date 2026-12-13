@@ -11,7 +11,11 @@ Live site: <https://wencateisch.github.io/Movie-Search-App/>
 ## What it does
 
 - **Search and browse** — instant search, trending today, genre browsing and
-  filters for year, rating and sort order.
+  filters for year, rating, original language and sort order.
+- **Indian cinema** — a dedicated hub for Telugu, Tamil, Hindi, Malayalam,
+  Kannada, Bengali, Marathi, Punjabi and Gujarati films, plus the whole Indian
+  catalogue. Telugu leads, with its essential list, newest releases and every
+  film TMDB has on record.
 - **Film pages** — artwork, synopsis, runtime, certification, score, watch
   providers by country, trailer sheet, cast rail, crew grid, photo lightbox,
   community reviews and the rest of the collection.
@@ -40,7 +44,10 @@ Other scripts:
 | `npm run typecheck` | TypeScript only |
 | `npm run icons` | Regenerate web, Android and splash artwork from the vector mark |
 | `npm run android:sync` | Build, then copy the web app into the Android project |
-| `npm run android:build` | Sync and produce a debug APK |
+| `npm run android:build` | Build, sync and produce a debug APK |
+| `npm run android:apk` | Produce the APK without rebuilding the web bundle |
+| `npm run test` | Run the unit tests (Vitest) |
+| `npm run deploy` | Build and publish `dist/` to the `gh-pages` branch |
 
 ## Android
 
@@ -64,15 +71,21 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 out on the latter. Set `VITE_TMDB_API_KEY` (or `VITE_TMDB_READ_TOKEN`) in `.env`
 to use your own key instead of the built-in demo one.
 
+Indian cinema uses TMDB's own tags rather than a hand-made list: an industry page
+is a saved query (`with_original_language=te` for Telugu, `with_origin_country=IN`
+for "All Indian"), so the catalogue stays as complete and current as TMDB itself.
+A film missing from an industry page is missing from TMDB — the search box still
+finds it by title.
+
 ## Project map
 
 ```
 src/
   components/   design-system primitives, cards, sheets, rails
-  lib/          TMDB client, router, store, hooks, native bridges
-  pages/        Home, Search, Movie, Person, Collection, Watchlist, Settings
+  lib/          TMDB client, router, store, hooks, native bridges, industries
+  pages/        Home, Search, Movie, Person, Collection, Industry, Watchlist, Settings
   styles/       base tokens, layout, and per-screen CSS
-scripts/        asset generation (icons, splash screens)
+scripts/        asset generation, Android build, gh-pages deploy
 android/        Capacitor Android project
 ```
 

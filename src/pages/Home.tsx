@@ -7,9 +7,10 @@ import { MediaImage } from '../components/ui/MediaImage';
 import { RailSkeleton } from '../components/ui/Skeletons';
 import { useToast } from '../components/ui/Toast';
 import { useAmbientStill } from '../components/Ambient';
-import { useAsync, useDocumentTitle } from '../lib/hooks';
+import { useAsync, useDocumentTitle, useScrollY } from '../lib/hooks';
 import {
   GENRE_FALLBACK,
+  discoverMovies,
   getGenres,
   getMovieList,
   getTrending,
@@ -17,6 +18,7 @@ import {
   imageUrl,
   type ImageSize,
 } from '../lib/tmdb';
+import { INDUSTRIES } from '../lib/industries';
 import type { Genre, MovieSummary } from '../lib/tmdb-types';
 import { formatYear } from '../lib/format';
 import { useSettings, toggleSaved, useWatchlist, useRecentlyViewed } from '../lib/store';
@@ -29,6 +31,8 @@ interface HomeData {
   topRated: MovieSummary[];
   nowPlaying: MovieSummary[];
   upcoming: MovieSummary[];
+  telugu: MovieSummary[];
+  indian: MovieSummary[];
   genres: Genre[];
   failed: boolean;
 }
@@ -39,6 +43,8 @@ const EMPTY: HomeData = {
   topRated: [],
   nowPlaying: [],
   upcoming: [],
+  telugu: [],
+  indian: [],
   genres: [],
   failed: false,
 };
@@ -53,27 +59,44 @@ export function HomePage() {
   const watchlist = useWatchlist();
   const recentlyViewed = useRecentlyViewed();
   const { toast } = useToast();
+  const scrollY = useScrollY();
 
   const { data, loading, error, retry } = useAsync<HomeData>(async () => {
-    const [trending, popular, topRated, nowPlaying, upcoming, genres] = await Promise.allSettled([
-      getTrending('week'),
-      getMovieList('popular'),
-      getMovieList('top_rated'),
-      getMovieList('now_playing'),
-      getMovieList('upcoming'),
-      getGenres(),
-    ]);
-    const settled = [trending, popular, topRated, nowPlaying, upcoming];
+    const [trending, popular, topRated, nowPlaying, upcoming, telugu, indian, genres] =
+      await Promise.allSettled([
+        getTrending('week'),
+        getMovieList('popular'),
+        getMovieList('top_rated'),
+        getMovieList('now_playing'),
+        getMovieList('upcoming'),
+        discoverMovies({
+          with_original_language: 'te',
+          region: settings.region,
+          sort_by: 'popularity.desc',
+          'vote_count.gte': 5,
+        }),
+        discoverMovies({
+          with_origin_country: 'IN',
+          region: settings.region,
+          sort_by: 'popularity.desc',
+          'vote_count.gte': 5,
+        }),
+        getGenres(),
+      ]);
+    const empty = { page: 1, results: [], total_pages: 1, total_results: 0 };
+    const settled = [trending, popular, topRated, nowPlaying, upcoming, telugu, indian];
     return {
-      trending: unwrap(trending, { page: 1, results: [], total_pages: 1, total_results: 0 }).results,
-      popular: unwrap(popular, { page: 1, results: [], total_pages: 1, total_results: 0 }).results,
-      topRated: unwrap(topRated, { page: 1, results: [], total_pages: 1, total_results: 0 }).results,
-      nowPlaying: unwrap(nowPlaying, { page: 1, results: [], total_pages: 1, total_results: 0 }).results,
-      upcoming: unwrap(upcoming, { page: 1, results: [], total_pages: 1, total_results: 0 }).results,
+      trending: unwrap(trending, empty).results,
+      popular: unwrap(popular, empty).results,
+      topRated: unwrap(topRated, empty).results,
+      nowPlaying: unwrap(nowPlaying, empty).results,
+      upcoming: unwrap(upcoming, empty).results,
+      telugu: unwrap(telugu, empty).results,
+      indian: unwrap(indian, empty).results,
       genres: unwrap(genres, { genres: [] }).genres,
       failed: settled.every((item) => item.status === 'rejected'),
     };
-  }, []);
+  }, [settings.region]);
 
   const home = data ?? EMPTY;
 
@@ -167,7 +190,7 @@ export function HomePage() {
 
   return (
     <div className="home">
-      <header className="topbar home-topbar">
+      <header className="topbar home-topbar" data-scrolled={scrollY > 24}>
         <div className="topbar__inner">
           <a className="brand" href="#/" aria-label="MovieSearch home">
             <span className="brand__mark">
@@ -329,6 +352,42 @@ export function HomePage() {
           </Section>
         )}
 
+        {home.telugu.length > 0 && (
+          <Section
+            title="Telugu cinema"
+            subtitle="Tollywood’s most popular films in your region"
+            action={{ label: 'See all', href: '/industry/telugu' }}
+          >
+            <div className="rail">
+              <div className="rail__track">
+                {home.telugu.slice(0, 14).map((movie) => (
+                  <div className="rail__item" key={movie.id}>
+                    <PosterCard movie={movie} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Section>
+        )}
+
+        {home.indian.length > 0 && (
+          <Section
+            title="Indian cinema, all languages"
+            subtitle="Telugu, Tamil, Hindi, Malayalam, Kannada and more — most popular in your region"
+            action={{ label: 'See all', href: '/india' }}
+          >
+            <div className="rail">
+              <div className="rail__track">
+                {home.indian.slice(0, 14).map((movie) => (
+                  <div className="rail__item" key={movie.id}>
+                    <PosterCard movie={movie} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Section>
+        )}
+
         {home.topRated.length > 0 && (
           <Section
             title="The greats"
@@ -406,6 +465,31 @@ export function HomePage() {
             </div>
           </Section>
         )}
+
+        <Section
+          title="Indian cinema, by language"
+          subtitle="Ten industries, one tap each"
+          action={{ label: 'Open India', href: '/india' }}
+        >
+          <div className="rail industry-strip">
+            <div className="rail__track">
+              {INDUSTRIES.map((industry) => (
+                <a
+                  key={industry.slug}
+                  className="industry-tile glass"
+                  href={`#/industry/${industry.slug}`}
+                  onClick={() => haptic('light')}
+                  data-ripple
+                >
+                  <span className="industry-tile__native" lang="und">
+                    {industry.native}
+                  </span>
+                  <span className="industry-tile__name">{industry.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </Section>
 
         {home.genres.length > 0 && (
           <Section title="Browse by mood" subtitle="Jump straight into a genre">

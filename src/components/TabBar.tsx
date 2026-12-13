@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Bookmark, Compass, Search, Settings2 } from 'lucide-react';
+import { Bookmark, Clapperboard, Compass, Search, Settings2 } from 'lucide-react';
 import { useWatchlist } from '../lib/store';
 import type { Route } from '../lib/router';
 import { haptic } from '../lib/native';
@@ -7,6 +7,7 @@ import { haptic } from '../lib/native';
 const tabs = [
   { key: 'home', label: 'Discover', href: '/', icon: Compass },
   { key: 'search', label: 'Search', href: '/search', icon: Search },
+  { key: 'industry', label: 'India', href: '/india', icon: Clapperboard },
   { key: 'watchlist', label: 'Saved', href: '/watchlist', icon: Bookmark },
   { key: 'settings', label: 'Settings', href: '/settings', icon: Settings2 },
 ] as const;

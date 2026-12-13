@@ -19,6 +19,7 @@ import {
 } from '../lib/tmdb';
 import type { Genre, MovieSummary, SearchPerson } from '../lib/tmdb-types';
 import { navigate, searchHref, type Route } from '../lib/router';
+import { INDUSTRIES, LANGUAGE_OPTIONS, languageLabel } from '../lib/industries';
 import {
   clearRecentSearches,
   removeRecentSearch,
@@ -36,6 +37,7 @@ interface Filters {
   yearFrom: string;
   yearTo: string;
   genre: number | null;
+  language: string | null;
 }
 
 const SORT_OPTIONS = [
@@ -53,6 +55,7 @@ const DEFAULT_FILTERS: Filters = {
   yearFrom: '',
   yearTo: '',
   genre: null,
+  language: null,
 };
 
 function filterCount(filters: Filters) {
@@ -60,6 +63,7 @@ function filterCount(filters: Filters) {
   if (filters.minRating) count += 1;
   if (filters.yearFrom || filters.yearTo) count += 1;
   if (filters.genre) count += 1;
+  if (filters.language) count += 1;
   if (filters.sort !== DEFAULT_FILTERS.sort) count += 1;
   return count;
 }
@@ -67,6 +71,7 @@ function filterCount(filters: Filters) {
 function matchesFilters(movie: MovieSummary, filters: Filters) {
   if (filters.minRating && movie.vote_average < filters.minRating) return false;
   if (filters.genre && !movie.genre_ids?.includes(filters.genre)) return false;
+  if (filters.language && movie.original_language !== filters.language) return false;
   const year = Number(movie.release_date?.slice(0, 4));
   if (filters.yearFrom && year && year < Number(filters.yearFrom)) return false;
   if (filters.yearTo && year && year > Number(filters.yearTo)) return false;
@@ -83,6 +88,7 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
   const [filters, setFilters] = useState<Filters>({
     ...DEFAULT_FILTERS,
     genre: route.genre ? Number(route.genre) : null,
+    language: route.language || null,
   });
   const [draft, setDraft] = useState<Filters>(filters);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -102,13 +108,23 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
   }, [route.genre]);
 
   useEffect(() => {
-    const desired = searchHref(query, mode, filters.genre ? String(filters.genre) : undefined);
+    const incoming = route.language || null;
+    setFilters((current) => (current.language === incoming ? current : { ...current, language: incoming }));
+  }, [route.language]);
+
+  useEffect(() => {
+    const desired = searchHref(
+      query,
+      mode,
+      filters.genre ? String(filters.genre) : undefined,
+      filters.language ?? undefined,
+    );
     const current = `#${window.location.hash.replace(/^#/, '')}`;
     if (current !== `#${desired}`) {
       navigate(desired, { replace: true, keepScroll: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, mode, filters.genre]);
+  }, [query, mode, filters.genre, filters.language]);
 
   const genresQuery = useAsync(() => getGenres(), []);
   const genres: Genre[] = genresQuery.data?.genres ?? [];
@@ -126,6 +142,7 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
       'primary_release_date.gte': filters.yearFrom ? `${filters.yearFrom}-01-01` : undefined,
       'primary_release_date.lte': filters.yearTo ? `${filters.yearTo}-12-31` : undefined,
       with_genres: filters.genre ? String(filters.genre) : undefined,
+      with_original_language: filters.language ?? undefined,
     }),
     [filters],
   );
@@ -206,7 +223,10 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
 
   const clearGenre = () => {
     setFilters((current) => ({ ...current, genre: null }));
-    navigate(searchHref(query, mode), { replace: true, keepScroll: true });
+    navigate(searchHref(query, mode, undefined, filters.language ?? undefined), {
+      replace: true,
+      keepScroll: true,
+    });
   };
 
   const showDiscovery = !hasQuery && activeFilters === 0 && mode !== 'people';
@@ -288,6 +308,17 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
             {genreName && (
               <button type="button" className="chip chip--sm" data-active="true" onClick={clearGenre} data-ripple>
                 {genreName} <X size={12} />
+              </button>
+            )}
+            {filters.language && (
+              <button
+                type="button"
+                className="chip chip--sm"
+                data-active="true"
+                onClick={() => setFilters((current) => ({ ...current, language: null }))}
+                data-ripple
+              >
+                {languageLabel(filters.language) ?? filters.language.toUpperCase()} <X size={12} />
               </button>
             )}
             {filters.minRating > 0 && (
@@ -403,6 +434,32 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
               ))}
             </div>
           </section>
+
+          <section className="section">
+            <div className="section-head">
+              <div>
+                <h2 className="section-title">Indian cinema</h2>
+                <p className="section-sub">
+                  Telugu, Tamil, Hindi, Malayalam and more — the full catalogue, not a sample
+                </p>
+              </div>
+              <a className="section-head__link" href="#/india" data-ripple>
+                Open hub
+              </a>
+            </div>
+            <div className="chips chips--wrap">
+              {INDUSTRIES.map((industry) => (
+                <a
+                  key={industry.slug}
+                  className="chip"
+                  href={`#/industry/${industry.slug}`}
+                  data-ripple
+                >
+                  <span aria-hidden="true">{industry.native}</span> {industry.name}
+                </a>
+              ))}
+            </div>
+          </section>
         </>
       )}
 
@@ -431,13 +488,21 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
           <div className="section-head">
             <div>
               <h2 className="section-title">
-                {hasQuery ? 'Films' : genreName ? `${genreName} films` : 'Discover films'}
+                {hasQuery
+                  ? 'Films'
+                  : genreName
+                    ? `${genreName} films`
+                    : languageLabel(filters.language)
+                      ? `${languageLabel(filters.language)} films`
+                      : 'Discover films'}
               </h2>
               {!movies.loading && filteredMovies.length > 0 && (
                 <p className="section-sub">
                   {hasQuery
                     ? `${filteredMovies.length} matching ${filteredMovies.length === 1 ? 'title' : 'titles'}`
-                    : 'Sorted by ' + (SORT_OPTIONS.find((item) => item.value === filters.sort)?.label.toLowerCase() ?? 'popularity')}
+                    : genreName && languageLabel(filters.language)
+                      ? `${languageLabel(filters.language)} titles in this genre`
+                      : 'Sorted by ' + (SORT_OPTIONS.find((item) => item.value === filters.sort)?.label.toLowerCase() ?? 'popularity')}
                 </p>
               )}
             </div>
@@ -653,6 +718,37 @@ export function SearchPage({ route }: { route: Extract<Route, { name: 'search' }
                 data-ripple
               >
                 {genre.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="filter-group">
+          <h4>Original language</h4>
+          <p className="filter-hint">
+            Telugu films are tagged <code>te</code> by TMDB, so this narrows the whole catalogue
+            rather than a curated list.
+          </p>
+          <div className="chips chips--wrap">
+            <button
+              type="button"
+              className="chip"
+              data-active={!draft.language}
+              onClick={() => setDraft((current) => ({ ...current, language: null }))}
+              data-ripple
+            >
+              Any
+            </button>
+            {LANGUAGE_OPTIONS.map((option) => (
+              <button
+                key={option.code}
+                type="button"
+                className="chip"
+                data-active={draft.language === option.code}
+                onClick={() => setDraft((current) => ({ ...current, language: option.code }))}
+                data-ripple
+              >
+                {option.label}
               </button>
             ))}
           </div>

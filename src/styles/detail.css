@@ -484,6 +484,19 @@
   flex: none;
 }
 
+/* When the chosen country has no listing, point at countries that do. */
+.providers-elsewhere {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-left: 2px;
+}
+
+.providers-elsewhere p {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
 /* Story + facts ----------------------------------------------------------- */
 
 .story-grid {

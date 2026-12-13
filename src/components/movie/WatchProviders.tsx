@@ -12,6 +12,8 @@ interface Props {
   loading: boolean;
   failed?: boolean;
   onPickRegion: () => void;
+  /** Jump straight to another country that does have this film listed. */
+  onSelectRegion?: (iso: string) => void;
   title: string;
 }
 
@@ -60,11 +62,26 @@ function ProviderTile({ provider, link }: { provider: Provider; link?: string })
   );
 }
 
-export function WatchProviders({ data, region, loading, failed, onPickRegion, title }: Props) {
+export function WatchProviders({
+  data,
+  region,
+  loading,
+  failed,
+  onPickRegion,
+  onSelectRegion,
+  title,
+}: Props) {
   const entry = data?.results?.[region];
   const groups = groupsFor(entry);
   const link = entry?.link;
   const justWatchSearch = `https://www.justwatch.com/${region.toLowerCase()}/search?q=${encodeURIComponent(title)}`;
+
+  // Sometimes a film simply has no listing in the chosen country while plenty
+  // of others do. Offering those countries beats a dead end.
+  const elsewhere = Object.entries(data?.results ?? {})
+    .filter(([iso, value]) => iso !== region && groupsFor(value).length > 0)
+    .map(([iso]) => iso)
+    .sort((a, b) => countryName(a).localeCompare(countryName(b)));
 
   return (
     <section className="detail-section providers" id="watch">
@@ -137,28 +154,57 @@ export function WatchProviders({ data, region, loading, failed, onPickRegion, ti
           </div>
         </div>
       ) : (
-        <div className="providers-empty glass glass--soft">
-          <Tv size={20} />
-          <div>
-            <strong>Not streaming in {countryName(region)} right now</strong>
-            <p>
-              Nothing is listed for this film here. Try a different region, or check JustWatch for
-              cinema screenings and upcoming releases.
-            </p>
+        <>
+          <div className="providers-empty glass glass--soft">
+            <Tv size={20} />
+            <div>
+              <strong>Not streaming in {countryName(region)} right now</strong>
+              <p>
+                Nothing is listed for this film here. The film may still be in cinemas, awaiting a
+                home release, or licensed elsewhere — check JustWatch for the current status.
+              </p>
+            </div>
+            <a
+              className="btn btn--glass btn--sm"
+              href={justWatchSearch}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(event) => {
+                event.preventDefault();
+                void openLink(justWatchSearch);
+              }}
+            >
+              JustWatch <ExternalLink size={12} />
+            </a>
           </div>
-          <a
-            className="btn btn--glass btn--sm"
-            href={justWatchSearch}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => {
-              event.preventDefault();
-              void openLink(justWatchSearch);
-            }}
-          >
-            JustWatch <ExternalLink size={12} />
-          </a>
-        </div>
+
+          {elsewhere.length > 0 && (
+            <div className="providers-elsewhere">
+              <p>
+                Listed in {elsewhere.length === 1 ? 'one other region' : `${elsewhere.length} other regions`}
+                {' — '}switch to see the options.
+              </p>
+              <div className="provider-row">
+                {elsewhere.slice(0, 6).map((iso) => (
+                  <button
+                    key={iso}
+                    type="button"
+                    className="chip chip--sm"
+                    onClick={() => (onSelectRegion ? onSelectRegion(iso) : onPickRegion())}
+                    data-ripple
+                  >
+                    <span aria-hidden="true">{flagEmoji(iso)}</span> {countryName(iso)}
+                  </button>
+                ))}
+                {elsewhere.length > 6 && (
+                  <button type="button" className="chip chip--sm" onClick={onPickRegion} data-ripple>
+                    +{elsewhere.length - 6} more
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

@@ -1,6 +1,6 @@
 {
   "name": "moviesearch",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A cinematic movie discovery app with a liquid-glass interface.",
   "type": "module",
@@ -11,8 +11,12 @@
     "typecheck": "tsc -b --pretty false",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "icons": "node scripts/generate-assets.mjs"
+    "android:build": "npm run build && cap sync android && node scripts/build-android.mjs",
+    "icons": "node scripts/generate-assets.mjs",
+    "test": "vitest run",
+    "deploy": "npm run build && node scripts/deploy-pages.mjs",
+    "deploy:only": "node scripts/deploy-pages.mjs",
+    "android:apk": "node scripts/build-android.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -36,7 +40,8 @@
     "@vitejs/plugin-react": "^5.0.0",
     "sharp": "^0.33.5",
     "typescript": "^5.6.3",
-    "vite": "^7.1.0"
+    "vite": "^7.1.0",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

@@ -293,12 +293,18 @@ export interface DiscoverParams {
   with_genres?: string;
   sort_by?: string;
   'vote_average.gte'?: number;
+  'vote_average.lte'?: number;
   'vote_count.gte'?: number;
   'primary_release_date.gte'?: string;
   'primary_release_date.lte'?: string;
   with_watch_providers?: string;
   watch_region?: string;
   with_original_language?: string;
+  with_origin_country?: string;
+  /** Biases popularity ordering; also required by `with_release_type`. */
+  region?: string;
+  /** 1 premiere, 2 limited theatrical, 3 theatrical, 4 digital, 5 physical, 6 TV. */
+  with_release_type?: string;
 }
 
 export function discoverMovies(params: DiscoverParams): Promise<Paged<MovieSummary>> {

@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 
 export type Route =
   | { name: 'home' }
-  | { name: 'search'; query: string; filter?: string; genre?: string }
+  | { name: 'search'; query: string; filter?: string; genre?: string; language?: string }
   | { name: 'movie'; id: number }
   | { name: 'person'; id: number }
   | { name: 'collection'; id: number }
+  | { name: 'industry'; slug: string }
   | { name: 'watchlist' }
   | { name: 'settings' };
 
@@ -16,7 +17,14 @@ let restoreOnNext = false;
 let skipScrollOnNext = false;
 let tracking = false;
 
-function parseHash(hash: string): { route: Route; key: string } {
+/** Parse an id segment; anything that is not a positive integer means “home”. */
+function movieRoute(name: 'movie' | 'person' | 'collection', segment: string | undefined): Route {
+  const id = Number(segment);
+  if (!Number.isInteger(id) || id <= 0) return { name: 'home' };
+  return { name, id } as Route;
+}
+
+export function parseHash(hash: string): { route: Route; key: string } {
   const raw = hash.replace(/^#/, '') || '/';
   const [pathPart, queryPart] = raw.split('?');
   const params = new URLSearchParams(queryPart ?? '');
@@ -30,16 +38,24 @@ function parseHash(hash: string): { route: Route; key: string } {
         query: params.get('q') ?? '',
         filter: params.get('type') ?? undefined,
         genre: params.get('genre') ?? undefined,
+        language: params.get('lang') ?? undefined,
       };
       break;
     case 'movie':
-      route = { name: 'movie', id: Number(segments[1]) };
+      route = movieRoute('movie', segments[1]);
       break;
     case 'person':
-      route = { name: 'person', id: Number(segments[1]) };
+      route = movieRoute('person', segments[1]);
       break;
     case 'collection':
-      route = { name: 'collection', id: Number(segments[1]) };
+      route = movieRoute('collection', segments[1]);
+      break;
+    case 'industry':
+      route = segments[1] ? { name: 'industry', slug: segments[1] } : { name: 'industry', slug: 'indian' };
+      break;
+    // `/india` is the friendly entry point used by the tab bar.
+    case 'india':
+      route = { name: 'industry', slug: 'indian' };
       break;
     case 'watchlist':
       route = { name: 'watchlist' };
@@ -150,11 +166,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export function searchHref(query: string, type?: string, genre?: string) {
+export function searchHref(query: string, type?: string, genre?: string, language?: string) {
   const params = new URLSearchParams();
   if (query) params.set('q', query);
   if (type) params.set('type', type);
   if (genre) params.set('genre', genre);
+  if (language) params.set('lang', language);
   const suffix = params.toString();
   return `/search${suffix ? `?${suffix}` : ''}`;
 }
@@ -178,6 +195,8 @@ export function routeTitle(route: Route): string {
       return 'Film';
     case 'collection':
       return 'Collection';
+    case 'industry':
+      return 'Indian cinema';
     default:
       return 'MovieSearch';
   }

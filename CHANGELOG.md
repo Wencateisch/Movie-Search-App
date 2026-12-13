@@ -48,6 +48,93 @@ _Nothing yet — the next change goes here._
 
 ---
 
+## [1.1.0] — 2026-12-13
+
+Indian cinema becomes a first-class destination — Telugu first — alongside the
+shipping work that made the rebuild live, fast and usable offline.
+
+### What's new for users
+
+> Indian cinema now has its own tab. Open **India** to browse Telugu, Tamil,
+> Hindi, Malayalam, Kannada, Bengali, Marathi, Punjabi and Gujarati films, or the
+> whole Indian catalogue at once. Telugu opens first, with the highest-rated
+> films, the newest releases and every Telugu film TMDB knows about, paged as far
+> as you scroll. Search can be filtered by language, and every film page links
+> straight to its industry. Availability defaults to your country, with a
+> one-tap "Use India" switch.
+
+### Added
+
+- **India hub.** A fifth tab (`#/india`) plus per-industry pages
+  (`#/industry/telugu`, `#/industry/tamil`, …) driven by TMDB discover:
+  - 10 industries: Telugu, Tamil, Hindi, Malayalam, Kannada, Bengali, Marathi,
+    Punjabi, Gujarati, and "All Indian" via `with_origin_country=IN`.
+  - "The essential list" (rating-weighted), "Just released", and a paged
+    complete catalogue sortable by popularity, rating, release date or box
+    office.
+  - Region chip with a "Use India" shortcut so streaming availability is right
+    for Indian viewers.
+- **Telugu rails on Discover.** "Telugu cinema" and "Indian cinema, all
+  languages" rows after Popular, plus a language strip for all ten industries.
+- **Language filter in Search.** Original-language chips (Telugu, Tamil, Hindi,
+  Malayalam, Kannada, Bengali, Marathi, Punjabi, Gujarati, English), carried in
+  the URL as `lang=te` so a filtered search can be shared.
+- **Industry link on film pages.** A Telugu/Tamil/… chip in the hero meta jumps
+  to that industry, and the "Original language" fact now reads the film's true
+  original language.
+- **Offline support.** A service worker caches the app shell, artwork and recent
+  API responses. Reopening a film you have already viewed works with no network,
+  and the watchlist stays usable. Registration is skipped inside the Android
+  WebView, where the bundle is already local.
+- **"Listed in other regions."** When the selected country has no streaming
+  listing, the watch section names the countries that do and offers a chip per
+  country to switch the region in place.
+- **`npm run deploy`.** Publishes `dist` to the `gh-pages` branch with git
+  plumbing (a throwaway index), so deploying never switches branches or touches
+  uncommitted work.
+- **`npm run android:build` / `npm run android:apk`.** Finds a JDK 17 and a local
+  Gradle when the wrapper download is blocked, syncs the web build and prints the
+  APK path.
+- **Tests.** `npm run test` runs 41 Vitest checks over route parsing, industries,
+  formatting helpers, image URL building, certification and regional-release
+  fallbacks.
+
+### Changed
+
+- **Route-level code splitting.** Every screen is its own chunk; the entry
+  bundle dropped from ~400 kB to ~293 kB (97 kB gzipped), with screens loading on
+  demand behind a quiet skeleton.
+- **Invalid links recover.** `/movie/abc`, `/movie/0` and unknown routes now fall
+  back to Discover instead of rendering an empty page.
+- **Home top bar** now frosts once you scroll, so the brand no longer sits over
+  bright artwork.
+- The empty watch section explains that a film may still be in cinemas or
+  awaiting a home release, instead of implying it cannot be watched at all.
+- Android version is now `1.1.0` (versionCode 3).
+
+### Fixed
+
+- GitHub Pages was still serving the old pre-rebuild app; it now serves the
+  rebuilt site from `gh-pages` (with `.nojekyll` so hashed assets are published
+  untouched).
+- "Original language" no longer takes the first spoken language, which showed
+  the wrong language for films with dubs or multiple languages.
+
+### Known gaps and good next steps
+
+- TV series are intentionally out of scope; the API layer is ready for `/tv`.
+- A signed release build (`.aab`/`.apk`) and a Play Store listing are still
+  needed before distribution; the debug APK installs for testing.
+- Industry pages list TMDB's catalogue; films TMDB has not catalogued (or tagged
+  with a different original language) cannot appear. "All Indian" mitigates this.
+- Film pages opened for the first time still need a connection.
+- Watch availability depends on JustWatch coverage; a "notify me" affordance
+  around upcoming releases would be a natural next step.
+- Tests cover pure helpers; the API host fallback and cache still rely on manual
+  checks.
+
+---
+
 ## [1.0.0] — 2026-12-12
 
 The first release of the rebuilt app: a complete cinematic movie browser with a

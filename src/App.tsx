@@ -1,16 +1,9 @@
-import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { AmbientProvider } from './components/Ambient';
 import { NetBar } from './components/NetBar';
 import { RippleLayer } from './components/RippleLayer';
 import { TabBar } from './components/TabBar';
 import { ToastProvider } from './components/ui/Toast';
-import { CollectionPage } from './pages/Collection';
-import { HomePage } from './pages/Home';
-import { MoviePage } from './pages/Movie';
-import { PersonPage } from './pages/Person';
-import { SearchPage } from './pages/Search';
-import { SettingsPage } from './pages/Settings';
-import { WatchlistPage } from './pages/Watchlist';
 import {
   applyScrollIntent,
   currentRouteKey,
@@ -19,6 +12,25 @@ import {
   type Route,
 } from './lib/router';
 import { initNative, setExitHandler, exitApp } from './lib/native';
+
+// Every screen is its own chunk: the first paint only pays for the shell and
+// the page being opened. Vite splits these automatically.
+const HomePage = lazy(() => import('./pages/Home').then((m) => ({ default: m.HomePage })));
+const SearchPage = lazy(() => import('./pages/Search').then((m) => ({ default: m.SearchPage })));
+const MoviePage = lazy(() => import('./pages/Movie').then((m) => ({ default: m.MoviePage })));
+const PersonPage = lazy(() => import('./pages/Person').then((m) => ({ default: m.PersonPage })));
+const CollectionPage = lazy(() =>
+  import('./pages/Collection').then((m) => ({ default: m.CollectionPage })),
+);
+const IndustryPage = lazy(() =>
+  import('./pages/Industry').then((m) => ({ default: m.IndustryPage })),
+);
+const WatchlistPage = lazy(() =>
+  import('./pages/Watchlist').then((m) => ({ default: m.WatchlistPage })),
+);
+const SettingsPage = lazy(() =>
+  import('./pages/Settings').then((m) => ({ default: m.SettingsPage })),
+);
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -64,6 +76,8 @@ function pageKey(route: Route): string {
       return `person-${route.id}`;
     case 'collection':
       return `collection-${route.id}`;
+    case 'industry':
+      return `industry-${route.slug}`;
     default:
       return route.name;
   }
@@ -79,6 +93,8 @@ function renderPage(route: Route) {
       return <PersonPage id={route.id} />;
     case 'collection':
       return <CollectionPage id={route.id} />;
+    case 'industry':
+      return <IndustryPage slug={route.slug} />;
     case 'watchlist':
       return <WatchlistPage />;
     case 'settings':
@@ -86,6 +102,22 @@ function renderPage(route: Route) {
     default:
       return <HomePage />;
   }
+}
+
+/**
+ * Shown while a screen's chunk downloads. Kept deliberately quiet so the glass
+ * shell does not flash: it mirrors the shape of a page rather than a spinner.
+ */
+function PageFallback() {
+  return (
+    <div className="page page--with-tabbar" style={{ paddingTop: 110 }} aria-busy="true">
+      <div className="skeleton" style={{ height: 12, width: 96, borderRadius: 6 }} />
+      <div className="skeleton" style={{ height: 32, width: '45%', marginTop: 14, borderRadius: 10 }} />
+      <div className="skeleton" style={{ height: 200, marginTop: 26, borderRadius: 24 }} />
+      <div className="skeleton" style={{ height: 14, width: '70%', marginTop: 22 }} />
+      <div className="skeleton" style={{ height: 14, width: '55%', marginTop: 10 }} />
+    </div>
+  );
 }
 
 export default function App() {
@@ -108,6 +140,7 @@ export default function App() {
   const showTabBar =
     route.name === 'home' ||
     route.name === 'search' ||
+    route.name === 'industry' ||
     route.name === 'watchlist' ||
     route.name === 'settings';
 
@@ -119,7 +152,9 @@ export default function App() {
           <NetBar />
           <div className="app">
             <main className="app-main" key={pageKey(route)}>
-              <div className="page-enter">{renderPage(route)}</div>
+              <div className="page-enter">
+                <Suspense fallback={<PageFallback />}>{renderPage(route)}</Suspense>
+              </div>
             </main>
             {showTabBar && <TabBar route={route} />}
           </div>
