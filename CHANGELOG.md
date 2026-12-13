@@ -153,7 +153,10 @@ liquid-glass interface, packaged for the web and for Android.
 - **Storage:** the watchlist, recently viewed, region, language and appearance
   choices live in `localStorage`.
 - **Android:** requires JDK 17 and Android SDK 34; `npm run android:build` syncs the
-  web build and produces a debug APK.
+  web build and produces a debug APK (`android/app/build/outputs/apk/debug/`).
+  The Gradle wrapper download can be blocked on some networks; a local Gradle 8.2.1
+  install (`gradle assembleDebug`) works as a fallback. The 1.0.0 debug APK builds
+  at ~5 MB with minSdk 22 and targetSdk 34.
 
 ### Known gaps and good next steps
 
